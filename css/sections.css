@@ -1508,6 +1508,8 @@ a.apps-link.is-leaving::after { transform-origin: right; }
   transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
+.contact-legal { margin-left: 0; }
+
 @media (hover: hover) and (pointer: fine) {
   .contact-top:hover {
     color: var(--paper);
