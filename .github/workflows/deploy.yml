@@ -1,0 +1,118 @@
+name: Deploy to Dokploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['tools/**', '**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/ikanasinn/ikanasinn.github.io
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    name: Build image
+    runs-on: ubuntu-24.04-arm # The Dokploy server is ARM64
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build image
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+
+      - name: Check that the page and assets load
+        run: |
+          docker run -d --name site -p 8080:80 "$IMAGE:$GITHUB_SHA"
+          site=http://localhost:8080
+          page=$(curl -fsS --retry 10 --retry-delay 1 --retry-all-errors "$site/")
+          for f in $(git ls-files index.html sw.js css js assets); do
+            curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "$site/$f"
+          done
+          # Every stylesheet and script link must carry the hash of this build
+          code=$(grep -oE '(href|src)="(css|js)/[^"]+"' <<<"$page" | cut -d'"' -f2)
+          [ -n "$code" ]
+          if grep -vE '\?v=[0-9a-f]{8}$' <<<"$code"; then echo "::error::These links have no hash."; exit 1; fi
+          # Files with a versioned address must be cacheable, the page and service worker must not
+          for f in $code assets/seq/v1/case-900.bin assets/film/v1/waypost.mp4 assets/fonts/sofia-sans.woff2; do
+            curl -fsS -D - -o /dev/null "$site/$f" | grep -i '^cache-control: .*immutable'
+          done
+          for f in '' sw.js; do
+            curl -fsS -D - -o /dev/null "$site/$f" | grep -i '^cache-control: no-cache'
+          done
+
+      - name: Push image to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$IMAGE"
+
+  deploy:
+    name: Deploy
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dokploy
+    env:
+      DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+      DOKPLOY_APP_ID: ${{ vars.DOKPLOY_APP_ID }}
+      DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+      DEPLOY_TITLE: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$DOKPLOY_URL" ] || [ -z "$DOKPLOY_APP_ID" ] || [ -z "$DOKPLOY_API_KEY" ]; then
+            echo "::error::Set the DOKPLOY_URL and DOKPLOY_APP_ID variables and the DOKPLOY_API_KEY secret in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          # Dokploy pulls the image without logging in, so the package must be public.
+          if ! docker manifest inspect "$IMAGE:$GITHUB_SHA" > /dev/null; then
+            echo "::error::$IMAGE cannot be pulled anonymously. Change the package visibility to Public in its settings on GitHub."
+            exit 1
+          fi
+
+      - name: Set the image in Dokploy
+        run: |
+          jq -n --arg id "$DOKPLOY_APP_ID" --arg image "$IMAGE:$GITHUB_SHA" \
+            '{applicationId: $id, dockerImage: $image, username: null, password: null, registryUrl: null}' |
+            curl -fsS --max-time 20 -o /dev/null -X POST "$DOKPLOY_URL/api/application.saveDockerProvider" \
+              -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
+
+      - name: Trigger deployment
+        run: |
+          jq -n --arg id "$DOKPLOY_APP_ID" --arg title "$DEPLOY_TITLE" '{applicationId: $id, title: $title}' |
+            curl -fsS --max-time 60 -o /dev/null -X POST "$DOKPLOY_URL/api/application.deploy" \
+              -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
+          echo "Deployment requested."
+
+      - name: Wait for deployment to finish
+        run: |
+          for i in $(seq 120); do
+            status=$(curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
+              "$DOKPLOY_URL/api/deployment.all?applicationId=$DOKPLOY_APP_ID" |
+              jq -r --arg title "$DEPLOY_TITLE" 'first(.[] | select(.title == $title) | .status) // "queued"') || status=unknown
+            echo "Status: $status"
+            case "$status" in
+              done) exit 0 ;;
+              error|cancelled) echo "::error::Deployment failed. See the log in the application's Deployments tab in Dokploy."; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::Deployment did not finish within 10 minutes. Check it in Dokploy."
+          exit 1
