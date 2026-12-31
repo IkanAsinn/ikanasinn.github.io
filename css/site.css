@@ -162,6 +162,8 @@ main { overflow-x: clip; }
   mix-blend-mode: screen; opacity: var(--screen, 0); visibility: hidden; will-change: transform; backface-visibility: hidden;
 }
 .phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+/* Kept painted, almost invisibly, so the next app is ready when the phone comes round. */
+.phone-screen img.is-near { opacity: .01; }
 .phone-screen img.is-on { opacity: 1; }
 
 .portrait {
@@ -283,7 +285,7 @@ h1 { font-size: clamp(4.5rem, 12vw, 14rem); font-weight: 900; line-height: .78; 
 .closing { position: relative; height: 230svh; }
 .closing-pin { position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: 0 var(--pad); }
 .closing-copy { position: relative; z-index: 1; display: grid; gap: 1.3rem; }
-.closing-stage { --side: min(56vw, 100svh); width: var(--side); height: var(--side); margin-left: auto; margin-right: calc(var(--pad) * -.4); }
+.closing-stage { --side: min(50vw, 92svh); width: var(--side); height: var(--side); justify-self: end; margin-right: calc(var(--pad) * -.6); }
 .closing-stage canvas { width: 100%; height: 100%; }
 .mail { max-width: none; }
 .mail a { font: 800 clamp(2rem, 1.1rem + 3.3vw, 4.1rem)/1 var(--display); text-decoration-thickness: .055em; text-underline-offset: .16em; overflow-wrap: anywhere; }
@@ -355,8 +357,8 @@ h1 { font-size: clamp(4.5rem, 12vw, 14rem); font-weight: 900; line-height: .78; 
   html { scroll-padding-top: calc(54svh + 1.5rem); }
   .work, .record, .closing { scroll-margin-top: calc(-54svh); }
   .closing { height: 200svh; }
-  .closing-pin { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 8svh; }
-  .closing-stage { grid-row: 1; margin: 0 auto; --side: min(112vw, 52svh); justify-self: center; align-self: end; }
+  .closing-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 8svh; }
+  .closing-stage { --side: min(104vw, 52svh); grid-row: 1; justify-self: start; align-self: end; margin: 0; margin-left: calc((100% - var(--side)) / 2); }
 }
 
 @media (max-width: 760px) {
@@ -410,6 +412,9 @@ h1 { font-size: clamp(4.5rem, 12vw, 14rem); font-weight: 900; line-height: .78; 
   .screens { flex-wrap: nowrap; }
   .screens button { min-height: 2.5rem; padding: .3rem .8rem; font-size: .9rem; white-space: nowrap; }
   .kit li { padding: 0; font-size: .97rem; }
+  .closing-pin { padding-top: var(--bar); }
+  .closing-copy { gap: .6rem; }
+  .mail a { font-size: 1.9rem; }
   .portrait { padding: .3rem; }
   .stage-box { --side: min(50vw, 100svh - var(--bar)); top: var(--bar); }
   .beat { scroll-margin-top: calc(-25svh - var(--bar) - 1rem); }

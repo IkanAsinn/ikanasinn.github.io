@@ -17,6 +17,7 @@
     this.bitmaps = new Map();
     this.pending = new Set();
     this.reach = 10;
+    this.decodes = MAX_DECODES;
   }
 
   /* Reads the stream and cuts out each frame as soon as its bytes are in. */
@@ -75,7 +76,7 @@
       if (loop) d = Math.min(d, n - d);
       if (d > self.reach + 2) { bmp.close(); self.bitmaps.delete(j); }
     });
-    for (k = 0; k < want.length && this.pending.size < MAX_DECODES; k += 1) this.decode(want[k], done);
+    for (k = 0; k < want.length && this.pending.size < this.decodes; k += 1) this.decode(want[k], done);
   };
 
   Pack.prototype.decode = function (j, done) {
@@ -100,7 +101,8 @@
     this.views = [];
   }
 
-  Reel.TIERS = [900, 1440, 2160];
+  /* Set when the device drops frames: big frames then wait until motion slows. */
+  Reel.light = false;
   Reel.BASE = 'assets/seq/v1/';
 
   Reel.pickTier = function (cssSize) {
@@ -123,6 +125,7 @@
     var self = this;
     this.sharp = new Pack(Reel.BASE + this.name + '-' + tier + '.bin', this.count);
     this.sharp.reach = tier > 1440 ? 4 : 8;
+    this.sharp.decodes = 2;
     return this.sharp.load(null, function (j) {
       self.views.forEach(function (v) { if (v.visible && Math.abs(v.frame - j) < 6) v.request(); });
     }).catch(function () { /* the quick pack still covers every frame */ });
@@ -138,6 +141,8 @@
     this.dir = 1;
     this.visible = false;
     this.size = 0;
+    this.speed = 0;
+    this.settle = 0;
     var self = this;
     this.request = function () { if (self.visible) self.paint(); };
     reel.views.push(this);
@@ -158,7 +163,13 @@
     var n = this.reel.count;
     var f = this.reel.loop ? ((Math.round(frame) % n) + n) % n : Math.max(0, Math.min(n - 1, Math.round(frame)));
     if (f !== this.frame) this.dir = frame > this.raw ? 1 : -1;
+    this.speed = this.speed * 0.6 + Math.abs(frame - this.raw || 0) * 0.4;
     this.raw = frame;
+    if (Reel.light) {
+      var self = this;
+      clearTimeout(this.settle);
+      this.settle = setTimeout(function () { self.speed = 0; self.request(); }, 90);
+    }
     this.frame = f;
     this.paint();
   };
@@ -166,7 +177,7 @@
   View.prototype.paint = function () {
     var r = this.reel, f = this.frame;
     if (r.quick) r.quick.focus(f, this.dir, r.loop, this.request);
-    if (r.sharp) r.sharp.focus(f, this.dir, r.loop, this.request);
+    if (r.sharp && !(Reel.light && this.speed > 0.35)) r.sharp.focus(f, this.dir, r.loop, this.request);
     var bmp = null, key = '';
     if (r.sharp && r.sharp.bitmaps.has(f)) { bmp = r.sharp.bitmaps.get(f); key = 's' + f; }
     else if (r.quick) {

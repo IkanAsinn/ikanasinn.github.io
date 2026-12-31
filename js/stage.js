@@ -22,10 +22,10 @@
   var endView = new ReelView(caseReel, $('#closing-canvas'));
   var screenEl = $('.phone-screen'), screens = $$('.phone-screen img');
   var portrait = $('.portrait'), spots = $('.hotspots');
-  var apps = $$('.app'), chosen = {};
+  var apps = $$('.app'), ids = apps.map(function (a) { return a.id; }), chosen = {};
   var SCREEN_W = 618, SCREEN_H = 1372, OPEN = 91;
   var keys = [], endKeys = [0, 1], size = 0, reelEnd = 0;
-  var now = { c: 0, p: 0, mix: 0, end: OPEN }, primed = false, ticking = false, last = 0;
+  var now = { c: 0, p: 0, mix: 0, end: OPEN }, primed = false, ticking = false, last = 0, pace = 16;
 
   /* ---- layout: read once, not per frame ---------------------------------- */
   function measure() {
@@ -79,10 +79,12 @@
 
   /* The app changes while the back of the phone faces the reader. */
   function setScreen(turn) {
-    var app = apps[clamp(Math.floor((turn + 30) / 60), 0, apps.length - 1)];
-    var idx = chosen[app.id] || 0;
+    var n = clamp(Math.floor((turn + 30) / 60), 0, apps.length - 1);
     screens.forEach(function (img) {
-      img.classList.toggle('is-on', img.dataset.app === app.id && Number(img.dataset.i) === idx);
+      var gap = Math.abs(ids.indexOf(img.dataset.app) - n);
+      var picked = Number(img.dataset.i) === (chosen[img.dataset.app] || 0);
+      img.classList.toggle('is-on', gap === 0 && picked);
+      img.classList.toggle('is-near', gap === 0 && !picked || gap === 1 && picked);
     });
   }
 
@@ -127,6 +129,8 @@
     var y = window.scrollY, h = window.innerHeight, goal = sample(y);
     var dt = clamp(t - last, 8, 50);
     last = t;
+    if (primed) pace += (dt - pace) * 0.05;
+    if (pace > 21) Reel.light = true;
     var k = calm || !primed ? 1 : 1 - Math.exp(-dt / 95);
     primed = true;
     now.c += (goal.c - now.c) * k;
