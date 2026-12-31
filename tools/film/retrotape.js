@@ -12,7 +12,7 @@ const fr=F.map(([s,n,l],i)=>{const box=el('width:1920px;height:1080px;overflow:h
 const glitch=el('width:1920px;height:1080px;overflow:hidden;');const nz=document.createElement('canvas');nz.width=480;nz.height=270;nz.style.cssText='position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated;mix-blend-mode:screen';stage.appendChild(nz);const nx=nz.getContext('2d');
 const lab=F.map(([s,n,l])=>({a:rise(n,320,'#fff',stage,'text-shadow:0 8px 50px rgba(0,0,0,.65);'),b:rise(l,66,'#fff',stage,'font-weight:600;font-family:Sofia;letter-spacing:0;text-shadow:0 2px 22px rgba(0,0,0,.85);')}));
 const blue=el('width:1920px;height:1080px;background:#1d35d6');
-const g1=rise('Seven formats,',230,'#fff'),g2=rise('1974 to 2004.',230,'#fff');
+const g1=rise('Seven formats,',205,'#fff'),g2=rise('1974 to 2004.',205,'#fff');
 const last=el(`width:1920px;height:1080px;background:${NAVY}`);
 stage.appendChild(ph.root);[g1,g2].forEach(g=>stage.appendChild(g.box));stage.appendChild(last);
 const end=endCard('RetroTape','Old video formats for Android','a/work/retrotape-logo.webp','#fff');
@@ -27,7 +27,7 @@ window.film={duration:12,async seek(t){
   // B formats
   const k=clamp(Math.floor((t-S0)/DT),0,3),B=t>=S0&&t<8.5,u=t-S0-k*DT;
   fr.forEach((f,i)=>{const on=B&&i===k;show(f.box,on);show(f.im,on);if(!on)return;const g=Math.exp(-u*7);const jx=u<.35?(rnd(Math.floor(t*30))-.5)*90*g:0;
-    if(i<3)f.im.style.transform=`translate(${-255+jx+(i-1)*-40*u}px,${-7-60*u*0}px) scale(${1.12+.05*u})`;else f.im.style.transform=`translate(${780+jx}px,${mix(-150,-310,io(lin(u,.1,1.4)))}px) scale(1)`;
+    if(i<3)f.im.style.transform=`translate(${-255+jx+(i-1)*-40*u}px,${12+18*u}px) scale(${1.12+.05*u})`;else f.im.style.transform=`translate(${780+jx}px,${mix(-150,-310,io(lin(u,.1,1.4)))}px) scale(1)`;
     f.im.style.filter=`saturate(${1+g*1.5}) hue-rotate(${jx*.4}deg)`});
   lab.forEach((l,i)=>{const s=S0+i*DT,q=ei(lin(t,s+DT-.16,s+DT));const two=i===3;l.a.box.style.whiteSpace=two?'normal':'nowrap';if(two)l.a.box.style.width='760px';l.a.at(100,two?250:i===0?200:570,B?eo(lin(t,s+.1,s+.45)):0,i<3?q:ei(lin(t,8.2,8.4)));l.b.at(112,two?905:i===0?545:915,B?eo(lin(t,s+.25,s+.6)):0,i<3?q:ei(lin(t,8.2,8.4)))});
   // noise burst on each cut, a light bed on VHS

@@ -12,7 +12,7 @@ from PIL import Image
 
 mode, src, count, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 tiers = [int(t) for t in sys.argv[5:]] or [900, 1440, 2160]
-QUALITY = {900: 74, 1440: 80, 2160: 80}
+QUALITY = {900: 76, 1440: 84, 2160: 86}
 os.makedirs(out, exist_ok=True)
 
 

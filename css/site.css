@@ -417,6 +417,17 @@ h1 { font-size: clamp(4.5rem, 12vw, 14rem); font-weight: 900; line-height: .78; 
   .app { min-height: 200svh; scroll-margin-top: calc(-50svh - var(--bar) - 1rem); padding-top: var(--bar); }
 }
 
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .viewer { overflow-y: auto; }
+  .viewer[open] { display: block; }
+  .viewer-media { height: 100svh; padding: .8rem 1rem; gap: .5rem; }
+  .viewer-frame { margin: 0 3.6rem; }
+  .viewer-caption { min-height: 0; font-size: .95rem; }
+  .viewer-strip button { height: 2.75rem; }
+  .viewer-step { top: 38%; bottom: auto; }
+  .viewer-copy { overflow: visible; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

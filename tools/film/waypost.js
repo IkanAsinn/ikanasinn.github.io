@@ -23,11 +23,11 @@ const e1=rise('Photo, place',155,'#fff'),e2=rise('and time.',155,YEL);
 const ph=Phone(1240);const home=screen(ph,'a/work/waypost-field-home.webp'),patrol=screen(ph,'a/work/waypost-field-patrol.webp'),hist=screen(ph,'a/work/waypost-field-history.webp');
 const recs=[['Generator Room','10:21'],['Pump House','10:28'],['East Fire Exit','10:35']].map(([a,b])=>{const c=el('width:640px;height:150px;border-radius:22px;background:#fff;box-shadow:0 30px 50px -14px rgba(0,8,25,.55);color:#0c1f3d;font:650 42px/1.15 Sofia;',stage,`<div style="position:absolute;left:28px;top:33px;width:84px;height:84px;border-radius:20px;background:${TEAL};display:grid;place-items:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div style="position:absolute;left:142px;top:29px">${a}<br><span class="st" style="font-weight:500;font-size:33px;color:#56657c">Saved on phone</span></div><div style="position:absolute;right:30px;top:33px;font-size:33px;font-weight:500;color:#56657c">${b}</div>`);return c});
 const yel=el(`width:1920px;height:1080px;background:${YEL}`);
-const end=endCard('Waypost','Guard patrols that survive a dead zone','a/work/waypost-icon.svg',NAVY);
+const end=endCard('Waypost','Guard patrols that survive a dead zone','a/logos/waypost-icon.svg',NAVY);
 window.film={duration:14,async seek(t){
   // A 0-3
-  const A=t<3.4;show(route,A);if(A){fp.style.strokeDashoffset=1-lin(t,.2,2.7)*.86;fp.style.opacity=t>.2?1:0}
-  pins.forEach((p,i)=>{const on=lin(t,.2,2.7)*.86*7.2>i+.75;const h=.2+2.5*((i+.75)/7.2)/.86;p.style.background=on?YEL:'#fff';p.style.color=NAVY;put(p,P[i+1][0],P[i+1][1],spring(t-.08*i,2,8)*(1+.35*Math.exp(-Math.max(0,t-h)*7)*(on?1:0)),0,A?1:0)});
+  const A=t<3.4;show(route,A);route.style.opacity=1-lin(t,2.92,3.08);if(A){fp.style.strokeDashoffset=1-lin(t,.2,2.7)*.86;fp.style.opacity=t>.2?1:0}
+  pins.forEach((p,i)=>{const on=lin(t,.2,2.7)*.86*7.2>i+.75;const h=.2+2.5*((i+.75)/7.2)/.86;p.style.background=on?YEL:'#fff';p.style.color=NAVY;put(p,P[i+1][0],P[i+1][1],spring(t-.08*i,2,8)*(1+.35*Math.exp(-Math.max(0,t-h)*7)*(on?1:0)),0,A?1-lin(t,2.92,3.08):0)});
   t1.at(110,80,eo(lin(t,.1,.55)),ei(lin(t,2.8,3)));t2.at(110,250,eo(lin(t,.3,.75)),ei(lin(t,2.83,3.03)));
   // phone, whole film until the browser owns the frame
   const go=io(lin(t,9.2,9.9));const X=t<6.7?1460:mix(1460,1590,io(lin(t,6.9,7.6)));
