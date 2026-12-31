@@ -32,10 +32,19 @@
     var y = window.scrollY, h = window.innerHeight;
     /* On small screens the stage covers the top, so text is read lower down. */
     var stacked = getComputedStyle(section).display === 'block';
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     keys = $$('[data-key]').map(function (el) {
       var r = el.getBoundingClientRect(), k = el.dataset.key.split(',').map(Number);
       var at = el.dataset.at ? parseFloat(el.dataset.at) : 0.5;
       var at0 = stacked ? (el.tagName === 'SPAN' ? r.bottom - h : r.top - h * 0.6) : r.top + r.height * at - h * 0.5;
+      if (el.classList.contains('beat') && !el.classList.contains('beat-hero')) {
+        /* Links land with the text centred, or with its heading just under the
+           bar when the text is taller than the window. */
+        var head = el.querySelector('h2, h3').getBoundingClientRect().top - r.top;
+        var land = Math.max((h - r.height) / 2, pad - head);
+        el.style.scrollMarginTop = stacked ? '' : land - pad + 'px';
+        if (!stacked) at0 = Math.min(at0, r.top - land);
+      }
       return { y: at0 + y, c: k[0], p: k[1], mix: k[2] };
     }).sort(function (a, b) { return a.y - b.y; });
     keys[0].y = Math.max(0, Math.min(keys[0].y, keys[1].y - 1));
@@ -159,6 +168,7 @@
 
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('resize', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
   if (window.ResizeObserver) new ResizeObserver(measure).observe($('main'));
 
   window.Stage = {

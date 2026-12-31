@@ -98,6 +98,7 @@
     this.loop = !!loop;
     this.quick = null;
     this.sharp = null;
+    this.cap = 1440;
     this.views = [];
   }
 
@@ -117,18 +118,27 @@
   Reel.prototype.loadQuick = function (onBytes) {
     this.quick = new Pack(Reel.BASE + this.name + '-900.bin', this.count);
     this.quick.reach = 14;
-    return this.quick.load(onBytes);
+    return this.quick.load(onBytes, this.arrived.bind(this));
+  };
+
+  /* A frame came in: repaint any view that is waiting for it or for a neighbour. */
+  Reel.prototype.arrived = function (j) {
+    var n = this.count, loop = this.loop;
+    this.views.forEach(function (v) {
+      var gap = Math.abs(v.frame - j);
+      if (loop) gap = Math.min(gap, n - gap);
+      if (gap < 8) v.request();
+    });
   };
 
   Reel.prototype.loadSharp = function (tier) {
     if (tier <= 900 || this.sharp) return Promise.resolve();
-    var self = this;
+    this.cap = tier;
     this.sharp = new Pack(Reel.BASE + this.name + '-' + tier + '.bin', this.count);
     this.sharp.reach = tier > 1440 ? 4 : 8;
     this.sharp.decodes = 2;
-    return this.sharp.load(null, function (j) {
-      self.views.forEach(function (v) { if (v.visible && Math.abs(v.frame - j) < 6) v.request(); });
-    }).catch(function () { /* the quick pack still covers every frame */ });
+    this.views.forEach(function (v) { v.resize(v.css); });
+    return this.sharp.load(null, this.arrived.bind(this)).catch(function () { /* the quick pack still covers every frame */ });
   };
 
   /* A canvas that shows one frame of a reel. */
@@ -141,6 +151,7 @@
     this.dir = 1;
     this.visible = false;
     this.size = 0;
+    this.css = 0;
     this.speed = 0;
     this.settle = 0;
     var self = this;
@@ -149,8 +160,8 @@
   }
 
   View.prototype.resize = function (cssSize) {
-    var tier = this.reel.sharp ? 2160 : 1440;
-    var px = Math.round(Math.min(cssSize * Math.min(window.devicePixelRatio || 1, 3), tier));
+    this.css = cssSize;
+    var px = Math.round(Math.min(cssSize * Math.min(window.devicePixelRatio || 1, 3), this.reel.cap));
     if (px === this.size || !px) return;
     this.size = px;
     this.canvas.width = this.canvas.height = px;
@@ -193,6 +204,8 @@
     this.drawn = key;
     this.ctx.clearRect(0, 0, this.size, this.size);
     this.ctx.drawImage(bmp, 0, 0, this.size, this.size);
+    /* Only now can the still image underneath go. */
+    this.canvas.parentNode.classList.add('is-live');
   };
 
   window.Reel = Reel;

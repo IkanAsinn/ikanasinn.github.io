@@ -28,18 +28,19 @@
     lock.setAttribute('aria-valuenow', n);
   }
 
+  function toHash() {
+    var t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (t) t.scrollIntoView({ behavior: 'instant' });
+  }
+
   function enter() {
     if (opened) return;
     opened = true;
     dial(100);
-    document.querySelector('.case-layer').classList.add('is-live');
     setTimeout(function () {
       loader.classList.add('is-open');
       Stage.measure();
-      if (location.hash.length > 1) {
-        var t = document.getElementById(location.hash.slice(1));
-        if (t) t.scrollIntoView({ behavior: 'auto' });
-      }
+      if (!calm) toHash();
       setTimeout(function () { root.classList.remove('is-loading'); }, calm ? 0 : 820);
     }, calm ? 0 : 420);
   }
@@ -77,6 +78,7 @@
   }
   toggle.addEventListener('click', function () { menu(!root.classList.contains('nav-open')); });
   document.getElementById('nav').addEventListener('click', function (e) { if (e.target.tagName === 'A') menu(false); });
+  document.querySelector('.bar-name').addEventListener('click', function () { menu(false); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && root.classList.contains('nav-open')) { menu(false); toggle.focus(); }
   });
@@ -102,6 +104,9 @@
   stuck();
 
   Stage.measure();
+  /* Without the loader the page is in use from the start, so jump now or never. */
+  var visit = performance.getEntriesByType('navigation')[0];
+  if (calm && (!visit || visit.type === 'navigate')) toHash();
   load();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
