@@ -1,0 +1,26 @@
+const BLUE='#2456e6';
+const street=el('width:1920px;height:1080px;overflow:hidden;background:#000');const st=img('a/scenes/alley_a.png','width:2100px;filter:blur(3px) brightness(.95);',street);
+const chk=el('width:1920px;height:1080px;background:conic-gradient(#fff 25%,#dfe3e8 0 50%,#fff 0 75%,#dfe3e8 0) 0 0/90px 90px;');
+const bgs=[el('width:1920px;height:1080px;background:#ffcf33'),el('width:1920px;height:1080px;background:linear-gradient(160deg,#ff8f70,#c94b9b)'),el('width:1920px;height:1080px;overflow:hidden'),el('width:1920px;height:1080px;background:#dcd3c4')];img('a/scenes/beach_a.png','width:1920px;top:-760px;filter:blur(2px)',bgs[2]);
+const sh=el('width:900px;height:80px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(34px);');
+const sub=img('a/subject.webp','width:930px;');
+const edge=el('width:12px;height:1080px;background:#fff;box-shadow:0 0 50px 14px rgba(255,255,255,.8);');
+const a1=rise('Remove the<br>background.',185,'#fff'),a2=rise('Remove the<br>background.',185,'#121716'),b1=rise('Put it<br>anywhere.',210,'#121716');
+const blue=el(`width:1920px;height:1080px;background:${BLUE}`);const b=browser(1180,['a/work/removebg-cutout.webp']);
+const c1=rise('The photo',160,'#fff'),c2=rise('stays with you.',160,'#ffcf33');
+const last=el('width:1920px;height:1080px;background:#ffcf33');const end=endWord('RemoveBG','removebg.apps.ikanasinn.com','#121716');
+a1.box.style.textShadow='0 4px 50px rgba(0,0,0,.6)';
+window.film={duration:10,async seek(t){
+  const w=io(lin(t,1,2.2)),X=w*2000-40;show(street,t<2.3);show(chk,t>=1&&t<3.6);chk.style.clipPath=`inset(0 ${1920-Math.max(0,X)}px 0 0)`;chk.style.backgroundPosition=`${t*24}px 0`;
+  st.style.transform=`translate(-90px,-1050px) scale(${mix(1.06,1,lin(t,0,2.2))})`;
+  edge.style.transform=`translate(${X-6}px,0)`;show(edge,t>1&&t<2.2);
+  a1.at(110,300,eo(lin(t,.1,.6)));a1.box.style.clipPath=`inset(0 0 0 ${Math.max(0,X-110)}px)`;a2.at(110,300,t>1?1:0,ei(lin(t,3.2,3.4)));a2.box.style.clipPath=`inset(0 ${Math.max(0,a2.box.offsetWidth-(X-110))}px 0 0)`;show(a1.box,t<2.3);
+  const k=t<3.5?-1:Math.min(3,Math.floor((t-3.5)/.65)),B=t>=3.5&&t<6.7;
+  bgs.forEach((g,i)=>{const s=3.5+i*.65,on=B&&t>=s&&i>=k-1;show(g,on);if(on)g.style.clipPath=`circle(${eo(lin(t,s,s+.42))*2300}px at 1370px 600px)`});
+  let hop=0;[0,1,2,3].forEach(i=>{const u=t-(3.5+i*.65);if(u>=0&&u<.45)hop=Math.sin(u/.45*Math.PI)*46});
+  const go=ei(lin(t,6,6.35)),big=io(lin(t,0,2.3));put(sub,mix(1370,1390,big),580-hop-go*1200,mix(1.05,.98,big),hop*.05*(k%2?1:-1),t<6.4?1:0);put(sh,1390,985,mix(1,.9,hop/46),0,t<1?.9:(t>=3.5&&t<6.4?(.75-hop*.006)*(1-go):.9*(1-lin(t,1,1.8))));
+  b1.box.style.color=(k===1||k===2)?'#fff':'#121716';b1.at(110,280,B?eo(lin(t,3.6,4)):0,ei(lin(t,6,6.2)));
+  const C=t>=6.2&&t<8.8;show(blue,C);blue.style.clipPath=`inset(${(1-eo(lin(t,6.2,6.6)))*100}% 0 0 0)`;tilt(b.n,mix(2700,1510,eo(lin(t,6.4,7.1))),560,1+.03*lin(t,7,8.6),-13,3,C?1:0);
+  c1.at(90,350,C?eo(lin(t,6.5,6.95)):0,ei(lin(t,8.4,8.6)));c2.at(90,520,C?eo(lin(t,7,7.45)):0,ei(lin(t,8.42,8.62)));
+  show(last,t>=8.4);last.style.clipPath=`circle(${eo(lin(t,8.4,8.9))*2300}px at 1920px 1080px)`;end(t-8.55);
+}};

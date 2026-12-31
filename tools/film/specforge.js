@@ -1,0 +1,24 @@
+const BG='#0d1016',OR='#ffab3d',W0='#f3f1ea';
+el(`width:1920px;height:1080px;background:${BG}`);
+const caret=el(`width:16px;height:200px;background:${OR};border-radius:4px`);
+const say=[['Make it fast.','How fast?',0],['Make it scalable.','For how many people?',2]].map(([a,b,s])=>({a,s,n:word('',210,'#6f7788'),r:rise(b,b.length>12?250:380,OR)}));
+const strike=el(`height:18px;background:${OR};border-radius:9px;transform-origin:0 50%;`);
+const or=el(`width:1920px;height:1080px;background:${OR}`);
+const shots=['interview','prd','tasks'].map(n=>browser(1240,[`a/work/specforge-${n}.webp`]));const labs=['Interview.','Spec.','Tasks.'].map(l=>rise(l,215,'#14110a'));
+const dk=el(`width:1920px;height:1080px;background:${BG}`);
+const T=['Invoice schema and CRUD endpoints','Reminder scheduling with per-client cadence','Email reminder templates and delivery log','Aging report: who owes what, by bucket'].map((n,i)=>el('width:1040px;height:150px;border-radius:22px;background:#1a1f2a;border:3px solid #2c3444;color:#f3f1ea;font:600 38px/1.2 Sofia;',stage,`<svg style="position:absolute;left:38px;top:42px" width="62" height="62" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke="#4b566b"/><g class="g"><circle cx="12" cy="12" r="11.2" fill="#4cc38a" stroke="none"/><path d="M7.4 12.4l3.1 3.1 6.2-6.6" stroke="#0d1016" pathLength="1" stroke-dasharray="1"/></g></svg><div style="position:absolute;left:134px;top:0;height:144px;display:flex;align-items:center;width:660px">${n}</div>`));
+const h1=rise('Then an agent',200,W0),h2=rise('builds it.',200,OR);
+const last=el(`width:1920px;height:1080px;background:${OR}`);const end=endWord('SpecForge','specforge.apps.ikanasinn.com','#14110a');
+window.film={duration:11,async seek(t){
+  let cx=0,cy=0,cv=false;show(strike,false);
+  say.forEach((q,i)=>{const u=t-q.s,on=u>=0&&u<2;const n=Math.min(q.a.length,Math.floor(Math.max(0,u-.1)*(i?26:20)));q.n.textContent=q.a.slice(0,n);q.n.style.transform=`translate(110px,${mix(420,190,eo(lin(u,.95,1.3)))}px)`;q.n.style.opacity=on?1:0;
+    q.r.at(105,i?450:430,on?eo(lin(u,1,1.35)):0,ei(lin(u,1.88,2)));
+    if(on){const w=q.n.offsetWidth;cx=110+w+14;cy=mix(425,195,eo(lin(u,.95,1.3)));cv=u<.95&&(n<q.a.length||Math.floor(u*4)%2===0);if(u>.95){show(strike,true);strike.style.width=w+'px';strike.style.transform=`translate(110px,${mix(420,190,eo(lin(u,.95,1.3)))+100}px) scaleX(${eo(lin(u,.95,1.2))})`}}});
+  caret.style.transform=`translate(${cx}px,${cy-10}px)`;show(caret,cv);
+  const B=t>=4&&t<7.4;show(or,B);or.style.clipPath=`inset(0 0 0 ${(1-eo(lin(t,4,4.4)))*100}%)`;
+  shots.forEach((s,i)=>{const a=4.15+i;const e=eo(lin(t,a,a+.6));const back=[1,2].reduce((v,k)=>v+(i+k<3?eo(lin(t,4.15+i+k,4.75+i+k)):0),0);tilt(s.n,mix(2700,1420,e)-back*0+back*70,mix(700,600,e)-back*62,1-back*.07,-12*e+0,2,B&&t>=a?1:0);labs[i].at(100,110,B?eo(lin(t,a+.05,a+.4)):0,i<2?ei(lin(t,a+.85,a+1)):ei(lin(t,7,7.2)))});
+  const D=t>=7.1&&t<9.7;show(dk,D);dk.style.clipPath=`inset(${(1-eo(lin(t,7.1,7.5)))*100}% 0 0 0)`;
+  h1.at(110,300,D?eo(lin(t,7.3,7.7)):0,ei(lin(t,9.35,9.5)));h2.at(110,500,D?eo(lin(t,7.42,7.82)):0,ei(lin(t,9.38,9.53)));
+  T.forEach((c,i)=>{const a=7.4+i*.09,e=eo(lin(t,a,a+.5)),d=8+i*.25;c.style.transform=`translate(${mix(2000,1000,e)}px,${205+i*176}px)`;show(c,D);c.style.width='850px';const g=c.querySelector('.g');const p=spring(t-d,2.4,9);g.style.transformOrigin='12px 12px';g.style.transform=`scale(${t>=d?p:0})`;g.lastChild.style.strokeDashoffset=1-lin(t,d+.05,d+.25);c.style.borderColor=t>=d?'#2f6b50':'#2c3444'});
+  show(last,t>=9.4);last.style.clipPath=`circle(${eo(lin(t,9.4,9.9))*2300}px at 1920px 0)`;end(t-9.55);
+}};

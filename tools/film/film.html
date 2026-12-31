@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:XC;src:url(a/fonts/SofiaXC.ttf);font-weight:1 1000}
+@font-face{font-family:Sofia;src:url(a/fonts/SofiaSans.ttf);font-weight:1 1000}
+*{margin:0;box-sizing:border-box}body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Sofia}
+</style><div id="stage"></div><script src="corners.js"></script><script src="lib.js"></script>
+<script>const app=new URLSearchParams(location.search).get('app');const sc=document.createElement('script');sc.src=app+'.js';sc.onload=()=>{window.ready=Promise.all([...jobs,document.fonts.load('850 80px XC'),document.fonts.load('600 40px Sofia')])};document.body.appendChild(sc);</script>
