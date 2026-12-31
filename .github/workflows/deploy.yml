@@ -70,15 +70,15 @@ jobs:
     concurrency:
       group: dokploy
     env:
-      DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
-      DOKPLOY_APP_ID: ${{ vars.DOKPLOY_APP_ID }}
+      DOKPLOY_URL: ${{ vars.DOKPLOY_URL || secrets.DOKPLOY_URL }}
+      DOKPLOY_APPLICATION_ID: ${{ vars.DOKPLOY_APPLICATION_ID || secrets.DOKPLOY_APPLICATION_ID }}
       DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
       DEPLOY_TITLE: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
     steps:
       - name: Check configuration
         run: |
-          if [ -z "$DOKPLOY_URL" ] || [ -z "$DOKPLOY_APP_ID" ] || [ -z "$DOKPLOY_API_KEY" ]; then
-            echo "::error::Set the DOKPLOY_URL and DOKPLOY_APP_ID variables and the DOKPLOY_API_KEY secret in Settings > Secrets and variables > Actions."
+          if [ -z "$DOKPLOY_URL" ] || [ -z "$DOKPLOY_APPLICATION_ID" ] || [ -z "$DOKPLOY_API_KEY" ]; then
+            echo "::error::Set DOKPLOY_URL, DOKPLOY_APPLICATION_ID and DOKPLOY_API_KEY in Settings > Secrets and variables > Actions."
             exit 1
           fi
           # Dokploy pulls the image without logging in, so the package must be public.
@@ -89,14 +89,14 @@ jobs:
 
       - name: Set the image in Dokploy
         run: |
-          jq -n --arg id "$DOKPLOY_APP_ID" --arg image "$IMAGE:$GITHUB_SHA" \
+          jq -n --arg id "$DOKPLOY_APPLICATION_ID" --arg image "$IMAGE:$GITHUB_SHA" \
             '{applicationId: $id, dockerImage: $image, username: null, password: null, registryUrl: null}' |
             curl -fsS --max-time 20 -o /dev/null -X POST "$DOKPLOY_URL/api/application.saveDockerProvider" \
               -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
 
       - name: Trigger deployment
         run: |
-          jq -n --arg id "$DOKPLOY_APP_ID" --arg title "$DEPLOY_TITLE" '{applicationId: $id, title: $title}' |
+          jq -n --arg id "$DOKPLOY_APPLICATION_ID" --arg title "$DEPLOY_TITLE" '{applicationId: $id, title: $title}' |
             curl -fsS --max-time 60 -o /dev/null -X POST "$DOKPLOY_URL/api/application.deploy" \
               -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
           echo "Deployment requested."
@@ -105,7 +105,7 @@ jobs:
         run: |
           for i in $(seq 120); do
             status=$(curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
-              "$DOKPLOY_URL/api/deployment.all?applicationId=$DOKPLOY_APP_ID" |
+              "$DOKPLOY_URL/api/deployment.all?applicationId=$DOKPLOY_APPLICATION_ID" |
               jq -r --arg title "$DEPLOY_TITLE" 'first(.[] | select(.title == $title) | .status) // "queued"') || status=unknown
             echo "Status: $status"
             case "$status" in
